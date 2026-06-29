@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find elfin5_ros2_gazebo)/urdf/local_gripper/gripper_links.xacro"/>
+
+  <xacro:macro name="pinc_open_gripper" params="prefix">
+    <xacro:gripper_links prefix="${prefix}"/>
+
+<joint name="${prefix}coupler_to_palm" type="fixed">
+      <parent link="${prefix}coupler"/>
+      <child link="${prefix}palm"/>
+      <origin xyz="-0.08 0.0001 0" rpy="0 0 0"/> 
+    </joint>
+
+    <joint name="${prefix}gripper" type="revolute">
+      <parent link="${prefix}palm"/>
+      <child link="${prefix}right_arm"/> 
+ <origin xyz="0.053492 -0.03250 -0.008"/>
+    <axis xyz="0 0 1"/>
+<limit lower="-1.22" upper="0" effort="1000" velocity="2"/>
+<dynamics damping="0.1" friction="0.0"/>
+    </joint>
+
+    <joint name="${prefix}base_link_to_left_arm" type="revolute">
+      <parent link="${prefix}palm"/>
+      <child link="${prefix}left_arm"/>
+      <origin xyz="0.053492 0.03250 -0.008"/>
+      <axis xyz="0 0 1"/>
+  <limit lower="0" upper="1.22" effort="1000" velocity="2.0"/>
+  <dynamics damping="0.1" friction="0.0"/>
+    </joint>
+
+    <joint name="${prefix}right_arm_to_right_finger" type="fixed">
+      <parent link="${prefix}right_arm"/>
+      <child link="${prefix}right_finger"/>
+      <origin xyz="0.034641 0.020 -0.0002"/>
+      <axis xyz="0 0 1"/>
+  <limit lower="0" upper="1.22" effort="5" velocity="1"/>
+    </joint>
+
+    <joint name="${prefix}left_arm_to_left_finger" type="fixed">
+      <parent link="${prefix}left_arm"/>
+      <child link="${prefix}left_finger"/>
+      <origin xyz="0.034641 -0.020 0.0002"/>
+      <axis xyz="0 0 1"/>
+ <limit lower="-1.22" upper="0" effort="5" velocity="1"/>
+    </joint>
+  </xacro:macro>
+</robot>

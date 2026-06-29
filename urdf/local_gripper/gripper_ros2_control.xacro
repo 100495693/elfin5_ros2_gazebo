@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="pinc_open_ros2_control" params="
+                name
+                prefix
+                use_mock_hardware:=^|true
+                default_color_rgba:='0 0 1. 1.'
+                default_linkage_color_rgba:='0 0.5 1.0 1.0'
+                default_tip_color_rgba:='0 0 1. 1.'
+                baud_rate='1000000'
+                comm_config_delay_ms='100'
+                serial_port:='/dev/pinc-gripper'
+                serial_timeout='20'
+                servo_id:='6'"
+  >
+  <!-- ros2_control -->
+<ros2_control name="GripperSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSystem</plugin>
+    </hardware>
+
+    <joint name="${prefix}gripper"> <command_interface name="position">
+        <param name="min">-2.44</param>
+        <param name="max">0.0</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+  </xacro:macro>
+
+</robot>
