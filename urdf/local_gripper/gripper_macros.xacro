@@ -17,7 +17,7 @@
  <origin xyz="0.053492 -0.03250 -0.008"/>
     <axis xyz="0 0 1"/>
 <limit lower="-1.22" upper="0" effort="1000" velocity="2"/>
-<dynamics damping="0.1" friction="0.0"/>
+<dynamics damping="2.0" friction="0.1"/>
     </joint>
 
     <joint name="${prefix}base_link_to_left_arm" type="revolute">
@@ -26,7 +26,7 @@
       <origin xyz="0.053492 0.03250 -0.008"/>
       <axis xyz="0 0 1"/>
   <limit lower="0" upper="1.22" effort="1000" velocity="2.0"/>
-  <dynamics damping="0.1" friction="0.0"/>
+  <dynamics damping="100.0" friction="10.0"/>
     </joint>
 
     <joint name="${prefix}right_arm_to_right_finger" type="fixed">

@@ -3,9 +3,11 @@ import rclpy
 from rclpy.node import Node
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 from builtin_interfaces.msg import Duration
+from sensor_msgs.msg import JointState
 import sys
 import tty
 import termios
+
 
 MSG = """
 Elfin5 keyboard control
@@ -68,7 +70,18 @@ class TeleopKeyboard(Node):
             JointTrajectory, '/gripper_controller/joint_trajectory', 10)
         self.positions = [0.0] * 6
         self.gripper_pos = 0.0
+        from sensor_msgs.msg import JointState
+        self.create_subscription(
+            JointState, '/joint_states', self.init_callback, 10)
 
+    def init_callback(self, msg):
+        if self.initialized:
+            return
+        joint_map = dict(zip(msg.name, msg.position))
+        if 'gripper_gripper' in joint_map:
+            self.gripper_pos = joint_map['gripper_gripper']
+            print(f'inicialposition: {self.gripper_pos:.3f}')
+            self.initialized = True
     def send_arm(self):
         traj = JointTrajectory()
         traj.joint_names = JOINT_NAMES

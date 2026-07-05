@@ -42,11 +42,11 @@
 
     <xacro:link_with_mesh name="${prefix}left_arm" 
       mesh_file="package://elfin5_ros2_gazebo/meshes/gripper_left_arm.stl" 
-      mass="0.1" ixx="0.0001" iyy="0.0001" izz="0.0001" scale="0.001 0.001 0.001" />
+      mass="1.0" ixx="0.05" iyy="0.05" izz="0.05" scale="0.001 0.001 0.001" />
 
     <xacro:link_with_mesh name="${prefix}right_arm" 
       mesh_file="package://elfin5_ros2_gazebo/meshes/gripper_right_arm.stl" 
-      mass="0.1" ixx="0.0001" iyy="0.0001" izz="0.0001" scale="0.001 0.001 0.001" />
+      mass="0.5" ixx="0.01" iyy="0.01" izz="0.01" scale="0.001 0.001 0.001" />
 
     <xacro:link_with_mesh name="${prefix}right_finger" 
       mesh_file="package://elfin5_ros2_gazebo/meshes/gripper_right_finger.stl" 

@@ -10,13 +10,12 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, FindExecutable
 
 def generate_launch_description():
-    # 1. 获取路径
+   
     elfin_desc_path = get_package_share_directory('elfin_description')
     elfin5_gazebo_path = get_package_share_directory('elfin5_ros2_gazebo')
     ros_gz_sim_path = get_package_share_directory('ros_gz_sim')
 
-    # 2. 核心修复：动态追加资源路径，解决 Gazebo 找不到 mesh 的问题
-    # 这样既保留了系统原有的路径，又把你的模型路径加了进去
+   
     append_resource_path = AppendEnvironmentVariable(
         name='GZ_SIM_RESOURCE_PATH',
         value=os.path.join(elfin_desc_path, '..') + os.pathsep + os.path.join(elfin5_gazebo_path, '..')
@@ -30,7 +29,7 @@ def generate_launch_description():
 launch_arguments={'gz_args': '-r ' + os.path.join(elfin5_gazebo_path, 'worlds', 'pick_test.world')}.items(),
     )
 
-    # 4. 机器人描述
+   
     xacro_file = os.path.join(elfin5_gazebo_path, 'urdf', 'elfin5.urdf.xacro')
     robot_description_config = Command(
         [FindExecutable(name='xacro'), ' ', xacro_file,
@@ -39,7 +38,7 @@ launch_arguments={'gz_args': '-r ' + os.path.join(elfin5_gazebo_path, 'worlds', 
     )
     robot_description = {'robot_description': robot_description_config}
 
-    # 5. Robot State Publisher
+    
     node_robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
@@ -47,7 +46,7 @@ launch_arguments={'gz_args': '-r ' + os.path.join(elfin5_gazebo_path, 'worlds', 
         parameters=[robot_description]
     )
 
-    # 6. 在 Gazebo 中生成机器人
+   
     spawn_entity = Node(
         package='ros_gz_sim',
         executable='create',
@@ -59,7 +58,7 @@ launch_arguments={'gz_args': '-r ' + os.path.join(elfin5_gazebo_path, 'worlds', 
         output='screen'
     )
 
-    # 7. GZ 与 ROS 2 的桥接
+    
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
@@ -67,7 +66,7 @@ launch_arguments={'gz_args': '-r ' + os.path.join(elfin5_gazebo_path, 'worlds', 
         output='screen'
     )
 
-# 8. 控制器加载逻辑 - 串行加载避免冲突
+
     load_joint_state_broadcaster = ExecuteProcess(
         cmd=['ros2', 'control', 'load_controller', '--set-state', 'active', 'joint_state_broadcaster'],
         output='screen'
@@ -95,7 +94,20 @@ launch_arguments={'gz_args': '-r ' + os.path.join(elfin5_gazebo_path, 'worlds', 
         executable='gripper_mimic_node.py',
         output='screen'
     )
-    # 串行：jsb 先，arm 第二，gripper 最后
+    # 启动20秒后发初始命令给夹爪
+    init_gripper = ExecuteProcess(
+        cmd=['ros2', 'topic', 'pub', '--once',
+             '/gripper_controller/joint_trajectory',
+             'trajectory_msgs/msg/JointTrajectory',
+             '{"joint_names": ["gripper_gripper"], "points": [{"positions": [0.0], "time_from_start": {"sec": 1}}]}'],
+        output='screen'
+    )
+
+    init_gripper_timer = TimerAction(
+        period=20.0,
+        actions=[init_gripper]
+    )
+    
     load_arm_after_jsb = RegisterEventHandler(
         event_handler=OnProcessExit(
             target_action=load_joint_state_broadcaster,

@@ -9,7 +9,7 @@ controller_manager:
       type: joint_trajectory_controller/JointTrajectoryController
     left_arm_controller:
       type: joint_trajectory_controller/JointTrajectoryController
-# 下面这些参数必须嵌套在 controller_manager 下面！
+
 arm_controller:
   ros__parameters:
     joints:
@@ -31,17 +31,11 @@ gripper_controller:
     joints:
       - gripper_gripper
     command_interfaces:
-      - effort
+      - position
     state_interfaces:
       - position
       - velocity
-    gains:
-      gripper_gripper:
-        p: 2000.0
-        i: 10.0
-        d: 100.0
-        i_clamp: 50.0
-
+      
 left_arm_controller:
   ros__parameters:
     joints:
@@ -51,9 +45,4 @@ left_arm_controller:
     state_interfaces:
       - position
       - velocity
-    gains:
-      gripper_base_link_to_left_arm:
-        p: 500.0
-        i: 10.0
-        d: 50.0
-        i_clamp: 50.0
+ 
